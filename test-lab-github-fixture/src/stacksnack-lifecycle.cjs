@@ -1,4 +1,12 @@
-// Implement these hooks using this test app's real accounts and durable run ledger.
-// Read stacksnack/README.md before enabling the connection.
-const incomplete=async()=>{throw Error('The app account lifecycle is not connected yet.');};
-module.exports={provision:incomplete,restore:incomplete,dispose:incomplete,inspect:incomplete,readiness:incomplete};
+const path=require('node:path');
+const {createLedger}=require('./accounts.cjs');
+let ledger;
+const current=()=>ledger||=createLedger(process.env.STACKSNACK_LAB_STATE_DIR||path.join(__dirname,'../.runtime'));
+module.exports={
+ provision:request=>current().provision(request),
+ restore:request=>current().restore(request),
+ dispose:request=>current().dispose(request),
+ inspect:request=>current().inspect(request),
+ readiness:()=>current().readiness(),
+ get ledger(){return current();},
+};
