@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "environment": "disposable",
+  "origin": "https://stacksnack-onboarding-preview-20261114.onrender.com",
+  "productionOrigin": "https://stacksnack-onboarding-base-20261114.onrender.com",
+  "automaticCleanup": true,
+  "leaseSeconds": 90,
+  "features": [
+    {
+      "kind": "role",
+      "field": "role",
+      "baseline": "member",
+      "candidate": "admin",
+      "profilePath": "/api/profile",
+      "featurePath": "/api/admin-canary"
+    }
+  ]
+}

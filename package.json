@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "node build.cjs",
-    "start": "node serve.cjs",
+    "start": "node test-lab-github-fixture/server.cjs",
     "test": "node --test"
   },
   "dependencies": {
