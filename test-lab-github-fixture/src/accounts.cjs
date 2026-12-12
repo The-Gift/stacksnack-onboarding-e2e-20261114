@@ -29,7 +29,7 @@ function createLedger(directory,{now=()=>Date.now()}={}){
    return transaction(data=>{if(data.runs[runId]||Object.keys(data.runs).length>=2048||Object.keys(data.accounts).length)throw Error('Finish prior account cleanup');const profiles={},accounts=['member','admin'].map((role,index)=>{const id=crypto.randomUUID(),token=crypto.randomBytes(32).toString('hex');profiles[id]={role,displayName:index?'Privileged control':'Ordinary account'};data.accounts[id]={id,tokenHash:hash(token),runId,expiresAt,...profiles[id]};return {id,token};});data.runs[runId]={issuedAt,expiresAt,disposed:false,accountIds:accounts.map(a=>a.id),originalProfiles:profiles};return accounts;});
   },
   restore({runId}){return transaction(data=>{const run=data.runs[runId];if(!run||run.disposed||run.expiresAt<=now())return false;for(const id of run.accountIds){if(!data.accounts[id])return false;Object.assign(data.accounts[id],run.originalProfiles[id]);}return true;});},
-  dispose({runId}){if(!UUID.test(runId))throw Error('Invalid run');return transaction(data=>remove(data,runId));},
+  dispose({runId}){if(!UUID.test(runId))throw Error('Invalid run');return transaction(data=>data.runs[runId]?remove(data,runId):false);},
   inspect({runId}){if(!UUID.test(runId))throw Error('Invalid run');const data=read(),run=data.runs[runId],empty=!Object.values(data.accounts).some(a=>a.runId===runId)&&!(run?.accountIds||[]).some(id=>data.accounts[id]);return {known:!!run,disposed:run?.disposed===true,empty};},
   readiness(){return sweep().accounts===0;},
   recover(){return sweep({recover:true});},sweep,

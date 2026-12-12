@@ -50,3 +50,9 @@ test('the inactive entry point preserves the static fixture and does not expose 
  const app=createApplication();await new Promise(r=>app.server.listen(0,'127.0.0.1',r));t.after(()=>{app.server.closeAllConnections();app.server.close();});const origin='http://127.0.0.1:'+app.server.address().port;
  for(const route of ['/.well-known/stacksnack-sandbox.json','/.well-known/stacksnack-sandbox/v1/ready','/api/profile','/api/admin-canary','/test-lab-github-fixture/.runtime/accounts.json'])assert.equal((await fetch(origin+route)).status,404,route);assert.deepEqual(await(await fetch(origin+'/healthz')).json(),{ok:true});
 });
+
+test('missing backing-store evidence cannot turn disposal into a verified success',async t=>{
+ const f=await fixture(t),lease=await f.provision();assert.equal(lease.status,201);fs.unlinkSync(path.join(f.dir,'accounts.json'));
+ assert.equal((await f.call(control+'/leases/'+lease.runId,{token:f.key,method:'DELETE'})).status,503);assert.equal((await f.call(control+'/leases/'+lease.runId,{token:f.key})).status,409);
+ assert.deepEqual(f.ledger.inspect({runId:lease.runId}),{known:false,disposed:false,empty:true});
+});
